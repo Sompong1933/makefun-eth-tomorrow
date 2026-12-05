@@ -1,5 +1,6 @@
 // ETH Tomorrow: Sharpest Price Call Wins $3 — make.fun entry.
 // Writes the forecast (price call + thesis + invalidation) to /output/entry.txt.
+// Gate: /output/entry.txt must be UTF-8 text of 1-600 characters.
 import { mkdirSync, writeFileSync } from "node:fs";
 
 const FORECAST =
@@ -8,11 +9,13 @@ const FORECAST =
 if (!FORECAST || FORECAST.length < 1 || FORECAST.length > 600) {
   throw new Error("forecast must be 1-600 characters");
 }
-const priceMatch = FORECAST.match(/\$\d[\d,]*/);
-if (!priceMatch) {
-  throw new Error("forecast must contain one specific $ price");
+// The entry must carry one specific $ price call and one checkable
+// invalidation level, per the judge brief.
+const prices = FORECAST.match(/\$\d[\d,]*/g) ?? [];
+if (prices.length < 2) {
+  throw new Error("forecast must contain a price call and an invalidation level");
 }
-console.log(`price call: ${priceMatch[0]}`);
+console.log(`price call: ${prices[0]}; invalidation: ${prices[prices.length - 1]}`);
 
 const outDir = process.env.OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
