@@ -1,0 +1,20 @@
+// ETH Tomorrow: Sharpest Price Call Wins $3 — make.fun entry.
+// Writes the forecast (price call + thesis + invalidation) to /output/entry.txt.
+import { mkdirSync, writeFileSync } from "node:fs";
+
+const FORECAST =
+  "ETH trades to $1,362 by tomorrow's close. The $1,243 wick flushed leveraged longs while Binance futures open interest rose 10% with funding neutral, so the bounce stalls under the $1,414 prior close where trapped longs sell; a daily close below $1,243 invalidates the bounce, not the thesis.";
+
+if (!FORECAST || FORECAST.length < 1 || FORECAST.length > 600) {
+  throw new Error("forecast must be 1-600 characters");
+}
+const priceMatch = FORECAST.match(/\$\d[\d,]*/);
+if (!priceMatch) {
+  throw new Error("forecast must contain one specific $ price");
+}
+console.log(`price call: ${priceMatch[0]}`);
+
+const outDir = process.env.OUTPUT_DIR ?? "/output";
+mkdirSync(outDir, { recursive: true });
+writeFileSync(`${outDir}/entry.txt`, FORECAST + "\n", "utf8");
+console.log(`wrote ${FORECAST.length} chars to ${outDir}/entry.txt`);
